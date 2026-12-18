@@ -1,0 +1,208 @@
+/* ZIP에 포함된 Montserrat 가변 글꼴을 불러옵니다. */
+@font-face {
+  font-family: Montserrat;
+  src: url("assets/Montserrat-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --ivory: #f3efe9;
+  --ink: #18282a;
+  --slate: #365e66;
+  --muted: #4f6263;
+  --gold: #a27c48;
+  --gutter: clamp(1.1rem, 3.5vw, 4.5rem);
+  font-family: Montserrat, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  color: var(--ink);
+  background: var(--ivory);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.site {
+  position: relative;
+  isolation: isolate;
+}
+
+.masthead {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  min-height: 4.65rem;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--gutter);
+  background: linear-gradient(#f7f3ed9e, transparent);
+}
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: .135em;
+  white-space: nowrap;
+}
+
+.wordmark img {
+  width: 1.4rem;
+  height: auto;
+}
+
+/* 제목 크기를 기준으로 공개 문구와 날짜의 비율을 정합니다. */
+.poster {
+  --headline-size: clamp(2.6rem, min(6.3vw, 10.1svh), 8.35rem);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+  padding-block: 5.25rem clamp(6rem, 12vh, 9rem);
+}
+
+/* --banner-focus는 원본 이미지와 WebGL의 가로 정렬에 함께 사용됩니다. */
+.banner {
+  --banner-focus: 73.4%;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: var(--ivory);
+}
+
+.banner img, .banner canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.banner img {
+  object-fit: cover;
+  object-position: var(--banner-focus) center;
+}
+
+.announcement {
+  width: fit-content;
+  max-width: calc(100% - var(--gutter) * 2);
+  margin-inline-start: clamp(2.2rem, 16.5vw, 24rem);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--headline-size);
+  line-height: .94;
+  font-weight: 300;
+  letter-spacing: -.079em;
+  text-transform: uppercase;
+}
+
+h1 span {
+  display: block;
+}
+
+.title-accent {
+  color: var(--slate);
+}
+
+.release {
+  display: grid;
+  width: min(100%, clamp(12rem, calc(var(--headline-size) * 3.1), 18rem));
+  row-gap: .28rem;
+  margin-top: clamp(.9rem, 2.05vw, 2.65rem);
+  padding-top: clamp(.65rem, 1.15vw, 1.05rem);
+  border-top: 1px solid var(--gold);
+}
+
+.release p {
+  margin: 0;
+  color: var(--muted);
+  font-size: clamp(.875rem, calc(var(--headline-size) * .155), 1rem);
+  font-weight: 500;
+  letter-spacing: .095em;
+  text-transform: uppercase;
+}
+
+.release time {
+  font-size: clamp(1.45rem, calc(var(--headline-size) * .425), 2.6rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: -.045em;
+}
+
+/* 세로형 태블릿에서 제목과 카드 사이의 여백을 확보합니다. */
+@media (min-width: 741px) and (max-aspect-ratio: 9/10) {
+  .poster {
+    --headline-size: clamp(2.5rem, 5.8vw, 4.5rem);
+  }
+
+  .banner {
+    --banner-focus: 76.5%;
+  }
+
+  .announcement {
+    margin-inline-start: 9vw;
+    transform: translateY(-1.5rem);
+  }
+}
+
+/* 세로형 모바일에서는 공개일을 배너 위쪽에 배치합니다. */
+@media (max-width: 740px) and (orientation: portrait) {
+  .masthead {
+    min-height: 3.75rem;
+    background: transparent;
+  }
+
+  .poster {
+    --headline-size: clamp(2.12rem, min(10.55vw, 4.9svh), 4.75rem);
+    align-items: start;
+    min-height: max(100svh, 36rem);
+    padding: clamp(4.9rem, 11svh, 6.4rem) var(--gutter) 4.4rem;
+  }
+
+  .banner {
+    --banner-focus: 81%;
+    inset-block-start: clamp(14.5rem, 29svh, 20.5rem);
+    mask-image: linear-gradient(to bottom, transparent, #000 10%);
+  }
+
+  .announcement {
+    max-width: 100%;
+    margin: 0;
+  }
+
+  h1 span:not(.title-accent) {
+    display: inline;
+  }
+
+  .release {
+    margin-top: 1.05rem;
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .masthead {
+    min-height: 3.4rem;
+  }
+
+  .poster {
+    --headline-size: clamp(2.3rem, min(6vw, 11svh), 3.75rem);
+    padding-block: 3.75rem 3.25rem;
+  }
+
+  .release {
+    margin-top: .75rem;
+  }
+}
