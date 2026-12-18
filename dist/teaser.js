@@ -4,6 +4,20 @@ const cardAlphaBounds = { left: 288, top: 289, width: 2155, height: 3446 };
 const cardPlacement = { left: 1250, top: 100, width: 314, height: 521 };
 const maxCanvasPixels = 8_300_000;
 
+// Use the same source rectangle for WebGL, the fallback image, and the card link.
+function bannerView({ width, height }, artWidth, artHeight, focus) {
+  const scale = Math.max(width / artWidth, height / artHeight);
+  const viewWidth = width / scale;
+  const viewHeight = height / scale;
+  return {
+    left: (artWidth - viewWidth) * focus,
+    top: (artHeight - viewHeight) / 2,
+    width: viewWidth,
+    height: viewHeight,
+    scale,
+  };
+}
+
 const vertexSource = `
   attribute vec2 a_position;
   varying vec2 v_uv;
@@ -14,7 +28,6 @@ const vertexSource = `
   }
 `;
 
-// 배너 좌표마다 구름 이동, 카드 자세, 반사광을 계산하는 WebGL 셰이더입니다.
 const fragmentSource = `
   precision highp float;
 
@@ -164,20 +177,10 @@ function makeMotionRenderer(canvas, image) {
     if (canvas.height !== nextHeight) canvas.height = nextHeight;
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
 
-    // Match object-fit: cover so both the still image and the canvas use the same crop.
-    const scale = Math.max(width / artWidth, height / artHeight);
-    const viewWidth = width / scale;
-    const viewHeight = height / scale;
-    gl.uniform4f(
-      viewLocation,
-      (artWidth - viewWidth) * focus,
-      (artHeight - viewHeight) / 2,
-      viewWidth,
-      viewHeight
-    );
+    const view = bannerView({ width, height }, artWidth, artHeight, focus);
+    gl.uniform4f(viewLocation, view.left, view.top, view.width, view.height);
   }
 
-  // 고해상도 카드의 보이는 영역을 원본 배너의 카드 위치에 맞춥니다.
   function setCard(card) {
     const width = card.naturalWidth;
     const height = card.naturalHeight;
@@ -226,14 +229,12 @@ async function startTeaser() {
   const poster = banner.parentElement;
   const image = banner.querySelector("img");
   const canvas = banner.querySelector("canvas");
+  const portal = document.querySelector("#card-portal");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  await image.decode();
-  const renderer = makeMotionRenderer(canvas, image);
-  if (!renderer) return;
 
   const pose = { time: 0, strength: 0, x: 0, y: 0 };
   const pointer = { x: 0, y: 0 };
+  let renderer = null;
   let contextLost = false;
   let frame = null;
   let previous = null;
@@ -250,9 +251,8 @@ async function startTeaser() {
     frame = requestAnimationFrame(animate);
   }
 
-  // 동작 줄이기 설정이나 비활성 탭에서는 프레임 요청을 멈춥니다.
   function syncPlayback() {
-    if (reducedMotion.matches || document.hidden || contextLost) {
+    if (reducedMotion.matches || document.hidden || portal.disabled || contextLost) {
       if (frame !== null) cancelAnimationFrame(frame);
       frame = null;
       previous = null;
@@ -270,11 +270,36 @@ async function startTeaser() {
   }
 
   function fitBanner() {
-    if (contextLost) return;
+    const bounds = banner.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
     const focus = parseFloat(getComputedStyle(banner).getPropertyValue("--banner-focus")) / 100;
-    renderer.resize(banner.getBoundingClientRect(), focus);
-    redraw();
+    const view = bannerView(bounds, image.naturalWidth || image.width, image.naturalHeight || image.height, focus);
+    const frame = poster.getBoundingClientRect();
+    const edgeRoom = 11;
+    const left = Math.max(0, (cardPlacement.left - edgeRoom - view.left) * view.scale);
+    const top = Math.max(0, (cardPlacement.top - edgeRoom - view.top) * view.scale);
+    const right = Math.min(bounds.width, (cardPlacement.left + cardPlacement.width + edgeRoom - view.left) * view.scale);
+    const bottom = Math.min(bounds.height, (cardPlacement.top + cardPlacement.height + edgeRoom - view.top) * view.scale);
+    portal.hidden = right <= left || bottom <= top;
+    portal.style.left = `${bounds.left - frame.left + left}px`;
+    portal.style.top = `${bounds.top - frame.top + top}px`;
+    portal.style.width = `${Math.max(0, right - left)}px`;
+    portal.style.height = `${Math.max(0, bottom - top)}px`;
+
+    if (renderer && !contextLost) {
+      renderer.resize(bounds, focus);
+      redraw();
+    }
   }
+
+  const resizeObserver = new ResizeObserver(fitBanner);
+  resizeObserver.observe(banner);
+  window.addEventListener("resize", fitBanner);
+  fitBanner();
+
+  await image.decode();
+  renderer = makeMotionRenderer(canvas, image);
+  if (!renderer) return;
 
   function resetPointer() {
     pointer.x = 0;
@@ -302,15 +327,15 @@ async function startTeaser() {
     syncPlayback();
   });
 
-  const resizeObserver = new ResizeObserver(fitBanner);
-  resizeObserver.observe(banner);
   document.addEventListener("visibilitychange", syncPlayback);
-  window.addEventListener("resize", fitBanner);
+  document.addEventListener("eschaton:viewchange", () => {
+    resetPointer();
+    fitBanner();
+    syncPlayback();
+  });
   canvas.addEventListener("webglcontextlost", () => {
     contextLost = true;
     canvas.hidden = true;
-    resizeObserver.disconnect();
-    window.removeEventListener("resize", fitBanner);
     syncPlayback();
   });
 
@@ -318,10 +343,10 @@ async function startTeaser() {
   canvas.hidden = false;
   syncPlayback();
 
-  // 원본 배너를 먼저 보여주고 카드 텍스처는 나중에 불러옵니다.
   const card = new Image();
   card.fetchPriority = "low";
   card.src = "assets/card-back-upscaled.webp";
+  window.cardInk?.prepare(card);
   try {
     await card.decode();
     if (!contextLost) {

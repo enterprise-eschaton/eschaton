@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f1ea">
+    <meta name="description" content="Explore the symbols on the back of the ESCHATON tarot card and discover when the card face will be revealed.">
+    <title>ESCHATON — Observe Your Cloud 9</title>
+    <link rel="icon" href="assets/compass.png" type="image/png">
+    <link rel="preload" href="assets/Montserrat-Variable.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="styles.css?v=instant">
+    <link rel="stylesheet" href="card-ink.css?v=instant">
+    <link rel="stylesheet" href="card-world.css?v=instant">
+    <link rel="stylesheet" href="card-motifs.css">
+    <script src="card-ink.js?v=instant" defer></script>
+    <script src="card-world.js?v=instant" defer></script>
+    <script src="teaser.js" defer></script>
+    <script src="card-navigation.js?v=instant" defer></script>
+  </head>
+  <body>
+    <div class="site" id="teaser">
+      <header class="masthead">
+        <div class="wordmark">
+          <img src="assets/compass.png" alt="" width="24" height="24">
+          <span>ESCHATON</span>
+        </div>
+      </header>
+
+      <main class="poster" aria-labelledby="title">
+        <div class="announcement">
+          <h1 id="title">
+            <span>Observe</span>
+            <span>Your</span>
+            <span class="title-accent">Cloud 9</span>
+          </h1>
+          <div class="release">
+            <p id="release-label">OPEN</p>
+            <time datetime="2027-01-09" id="release-date">2027.01.09</time>
+          </div>
+        </div>
+
+        <div class="banner" id="mainbanner">
+          <img
+            src="assets/mainbanner.png"
+            alt="The navy and gold ESCHATON card back among ivory and teal clouds"
+            width="1916"
+            height="821"
+            fetchpriority="high"
+          >
+          <canvas aria-hidden="true" hidden></canvas>
+        </div>
+        <button class="card-portal" id="card-portal" type="button" aria-controls="card-world" hidden>
+          <span>INTO THE CLOUD9</span>
+        </button>
+      </main>
+    </div>
+
+    <div class="card-ink" id="card-ink" aria-hidden="true" hidden>
+      <canvas class="card-sky"></canvas>
+    </div>
+    <section class="card-world" id="card-world" aria-label="Symbols on the card back" tabindex="-1" hidden>
+      <header class="card-world__header">
+        <div class="wordmark">
+          <img src="assets/compass.png" alt="" width="24" height="24">
+          <span>ESCHATON</span>
+        </div>
+        <button class="card-world__reset" type="button" aria-label="Return to the teaser">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M20 7v5h-5m5-.5A8 8 0 1 0 18 18.3" />
+          </svg>
+        </button>
+      </header>
+      <div class="card-world__carousel" data-card-carousel></div>
+    </section>
+  </body>
+</html>

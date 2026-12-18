@@ -1,4 +1,3 @@
-/* ZIP에 포함된 Montserrat 가변 글꼴을 불러옵니다. */
 @font-face {
   font-family: Montserrat;
   src: url("assets/Montserrat-Variable.ttf") format("truetype");
@@ -15,7 +14,7 @@
   --muted: #4f6263;
   --gold: #a27c48;
   --gutter: clamp(1.1rem, 3.5vw, 4.5rem);
-  font-family: Montserrat, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-family: Montserrat, sans-serif;
   color: var(--ink);
   background: var(--ivory);
 }
@@ -60,7 +59,6 @@ body {
   height: auto;
 }
 
-/* 제목 크기를 기준으로 공개 문구와 날짜의 비율을 정합니다. */
 .poster {
   --headline-size: clamp(2.6rem, min(6.3vw, 10.1svh), 8.35rem);
   position: relative;
@@ -71,7 +69,6 @@ body {
   padding-block: 5.25rem clamp(6rem, 12vh, 9rem);
 }
 
-/* --banner-focus는 원본 이미지와 WebGL의 가로 정렬에 함께 사용됩니다. */
 .banner {
   --banner-focus: 73.4%;
   position: absolute;
@@ -91,6 +88,117 @@ body {
 .banner img {
   object-fit: cover;
   object-position: var(--banner-focus) center;
+}
+
+.card-portal {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 5%;
+  background: transparent;
+  color: #fff2d4;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.card-portal::before,
+.card-portal span {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease;
+}
+
+.card-portal::before {
+  border-radius: inherit;
+  background: radial-gradient(ellipse at center, #0c1729e8 0%, #0c172994 36%, transparent 72%);
+  content: "";
+}
+
+.card-portal span {
+  display: grid;
+  place-content: center;
+  font-size: clamp(.875rem, 1.3vw, 1.35rem);
+  font-weight: 550;
+  letter-spacing: .15em;
+  line-height: 1.2;
+  text-shadow: 0 1px .55em #080f1b;
+  white-space: nowrap;
+}
+
+.card-portal:is(:focus-visible, :active):not(:disabled)::before,
+.card-portal:is(:focus-visible, :active):not(:disabled) span {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .card-portal:hover:not(:disabled)::before,
+  .card-portal:hover:not(:disabled) span {
+    opacity: 1;
+  }
+}
+
+.card-portal:focus-visible {
+  outline: 2px solid #e0b777;
+  outline-offset: .2rem;
+}
+
+.site[hidden], .card-world[hidden], .card-portal[hidden] {
+  display: none;
+}
+
+body.card-world-open {
+  color-scheme: dark;
+  background: #101c30;
+}
+
+.card-world {
+  position: relative;
+  z-index: 4;
+  min-height: 100svh;
+  overflow-x: clip;
+  color: #fff0dc;
+}
+
+.card-world:focus {
+  outline: none;
+}
+
+.card-world__header {
+  min-height: clamp(3.8rem, 8.2svh, 5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid #dec49b25;
+}
+
+.card-world__reset {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid #dec49b65;
+  border-radius: 50%;
+  padding: 0;
+  background: #0d1724a6;
+  color: #fff0dc;
+  cursor: pointer;
+}
+
+.card-world__reset:hover,
+.card-world__reset:focus-visible {
+  border-color: #ecd1a7;
+  background: #24344b;
+}
+
+.card-world__reset:focus-visible {
+  outline: 2px solid #ffdf9c;
+  outline-offset: 3px;
 }
 
 .announcement {
@@ -142,7 +250,6 @@ h1 span {
   letter-spacing: -.045em;
 }
 
-/* 세로형 태블릿에서 제목과 카드 사이의 여백을 확보합니다. */
 @media (min-width: 741px) and (max-aspect-ratio: 9/10) {
   .poster {
     --headline-size: clamp(2.5rem, 5.8vw, 4.5rem);
@@ -158,7 +265,6 @@ h1 span {
   }
 }
 
-/* 세로형 모바일에서는 공개일을 배너 위쪽에 배치합니다. */
 @media (max-width: 740px) and (orientation: portrait) {
   .masthead {
     min-height: 3.75rem;
@@ -205,4 +311,9 @@ h1 span {
   .release {
     margin-top: .75rem;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-portal::before,
+  .card-portal span { transition: none; }
 }

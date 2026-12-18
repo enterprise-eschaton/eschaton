@@ -1,0 +1,27 @@
+/* The transparent motif artwork from the Figma reference board. */
+.motif-art {
+  width: 100%;
+  height: 100%;
+  background: var(--motif-art) center / var(--motif-art-size) no-repeat;
+  pointer-events: none;
+}
+
+.motif-art.motif-ethereal {
+  --motif-art: url("assets/motif-ethereal.svg");
+  --motif-art-size: 98%;
+}
+
+.motif-art.motif-sovereign {
+  --motif-art: url("assets/motif-sovereign.svg");
+  --motif-art-size: 82%;
+}
+
+.motif-art.motif-celestial {
+  --motif-art: url("assets/motif-celestial.svg");
+  --motif-art-size: 84%;
+}
+
+.motif-art.motif-serene {
+  --motif-art: url("assets/motif-serene.svg");
+  --motif-art-size: 96%;
+}

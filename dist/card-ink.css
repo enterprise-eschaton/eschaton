@@ -1,0 +1,19 @@
+.card-ink {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.card-ink[hidden] {
+  display: none;
+}
+
+.card-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at 50% 49%, #26364a, #101b2a 85%);
+}
